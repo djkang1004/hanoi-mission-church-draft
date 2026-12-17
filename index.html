@@ -542,7 +542,25 @@
 @media(prefers-reduced-motion:reduce){#home .hmc-xmas-snow{animation:none;transform:none;opacity:.4}#home .hmc-xmas-layer{animation:none}}
 </style><style id="hmc-christmas-spectacle-css">
 #home .hmc-xmas-snow{box-shadow:0 0 7px 1px rgba(255,255,255,.65)}#home .hmc-xmas-snow:nth-of-type(8n){width:12px;height:12px;filter:blur(1px);box-shadow:0 0 11px 3px #fff9}#home .hmc-xmas-lights{position:absolute;left:0;right:0;top:0;height:44px;display:flex;justify-content:space-around;align-items:flex-start;border-top:3px solid #ac8d5c;z-index:1}#home .hmc-xmas-lights i{position:relative;display:block;width:13px;height:20px;border-radius:45% 45% 50% 50%;margin-top:11px;background:#ffe1a0;box-shadow:0 0 9px 3px #ffd690,0 0 24px 8px #ffd6908c;animation:hmc-glow 1.7s ease-in-out infinite alternate;animation-delay:var(--lag)}#home .hmc-xmas-lights i:before{content:"";position:absolute;top:-7px;left:4px;width:5px;height:7px;background:#b88f51}#home .hmc-xmas-lights i:nth-child(3n){background:#e9f8fa;box-shadow:0 0 9px 3px #b6e9ee,0 0 23px 8px #a0dcea8c}#home .hmc-xmas-lights i:nth-child(4n){background:#f6b28e;box-shadow:0 0 9px 3px #ef8c67,0 0 23px 8px #e985638c}@keyframes hmc-glow{from{opacity:.28;filter:brightness(.7);transform:scale(.82)}to{opacity:1;filter:brightness(1.4);transform:scale(1.12)}}#home .hmc-xmas-cross{animation:hmc-cross-light 2.6s ease-in-out infinite alternate}#home .hmc-xmas-tree{animation:hmc-tree-light 2.2s ease-in-out infinite alternate}@keyframes hmc-cross-light{from{filter:drop-shadow(0 0 4px #ffe1a2)}to{filter:drop-shadow(0 0 18px #ffe1a2) drop-shadow(0 0 38px #ffcf78)}}@keyframes hmc-tree-light{from{filter:drop-shadow(0 0 4px #cda355)}to{filter:drop-shadow(0 0 18px #f9d887)}}#home .hmc-xmas-layer.paused *,#home .hmc-xmas-layer.paused *:before{animation-play-state:paused!important}#home .hmc-xmas-layer.paused .hmc-xmas-lights i{opacity:.7}#home .hmc-xmas-layer.paused .hmc-xmas-snow{opacity:.35}@media(max-width:700px){#home .hmc-xmas-snow:nth-of-type(n+91){display:none}#home .hmc-xmas-lights i:nth-child(even){display:none}#home .hmc-xmas-lights{height:35px}}@media(prefers-reduced-motion:reduce){#home .hmc-xmas-layer *,#home .hmc-xmas-layer *:before{animation:none!important}#home .hmc-xmas-snow{opacity:.22}}
-</style><style id="hmc-christmas-motion-override">@media(prefers-reduced-motion:reduce){#home .hmc-xmas-layer.user-motion .hmc-xmas-snow{animation:hmc-snowfall var(--dur) linear infinite!important;animation-delay:var(--delay)!important;opacity:var(--o)}#home .hmc-xmas-layer.user-motion .hmc-xmas-lights i{animation:hmc-glow 1.7s ease-in-out infinite alternate!important;animation-delay:var(--lag)!important}#home .hmc-xmas-layer.user-motion .hmc-xmas-cross{animation:hmc-cross-light 2.6s ease-in-out infinite alternate!important}#home .hmc-xmas-layer.user-motion .hmc-xmas-tree{animation:hmc-tree-light 2.2s ease-in-out infinite alternate!important}}</style></head>
+</style><style id="hmc-christmas-motion-override">@media(prefers-reduced-motion:reduce){#home .hmc-xmas-layer.user-motion .hmc-xmas-snow{animation:hmc-snowfall var(--dur) linear infinite!important;animation-delay:var(--delay)!important;opacity:var(--o)}#home .hmc-xmas-layer.user-motion .hmc-xmas-lights i{animation:hmc-glow 1.7s ease-in-out infinite alternate!important;animation-delay:var(--lag)!important}#home .hmc-xmas-layer.user-motion .hmc-xmas-cross{animation:hmc-cross-light 2.6s ease-in-out infinite alternate!important}#home .hmc-xmas-layer.user-motion .hmc-xmas-tree{animation:hmc-tree-light 2.2s ease-in-out infinite alternate!important}}</style><style id="hmc-unslop-refine">
+/* unslop 정리(2026-12-17): 공지 팝업을 우측 하단 카드로, 영문 라벨·그림자 완화. 성탄 효과(#home .hmc-xmas-*)는 건드리지 않음 */
+.hmc-popup,.hmc-popup-stack{inset:auto 20px 20px auto;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 110px);padding:0;background:none;display:block;overflow:visible;pointer-events:none}
+.hmc-popup-stack[hidden],.hmc-popup[hidden]{display:none}
+.hmc-popup-row{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:12px;margin:0;width:100%;max-height:calc(100vh - 110px);overflow:auto;pointer-events:none}
+.hmc-popup-item,.hmc-popup-box{width:100%;pointer-events:auto}
+.hmc-popup-box{max-height:none;border-radius:16px;box-shadow:0 8px 28px rgba(16,42,67,.22);border:1px solid var(--line)}
+.hmc-popup-box img{max-height:150px}
+.hmc-popup-body{padding:16px 18px 4px}.hmc-popup-body h2{font-size:1.1rem}.hmc-popup-body p{font-size:.88rem}
+.hmc-popup-tag{letter-spacing:.02em}
+.hmc-popup-actions{padding:10px 18px 16px}
+@media(max-width:560px){.hmc-popup,.hmc-popup-stack{inset:auto 8px 8px 8px;width:auto}.hmc-popup-box img{max-height:110px}}
+.eyebrow{letter-spacing:.03em;text-transform:none;font-size:.85rem}
+.week-list *,.hero *{letter-spacing:normal}
+.hero .eyebrow,#home .eyebrow{letter-spacing:.05em}
+:root{--shadow:0 8px 28px rgba(16,42,67,.09)}
+.hmc-popup-box img{display:none}.hmc-popup-body p:nth-of-type(n+3){display:none}.hmc-popup,.hmc-popup-stack{width:min(300px,calc(100vw - 24px))}.hmc-popup-actions{padding:6px 18px 14px}
+</style>
+</head>
 <body>
   <a class="skip-link" href="#main" data-vi="Bỏ qua đến nội dung chính">본문 바로가기</a>
 
