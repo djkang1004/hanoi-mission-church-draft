@@ -273,7 +273,7 @@
     const tag = document.createElement('p'); tag.className = 'hmc-popup-tag';
     const h2 = document.createElement('h2'); h2.id = 'hmc-popup-title-' + pop.ID;
     const text = document.createElement('div');
-    inner.append(tag, h2, text);
+    inner.append(h2, text);
     const actions = document.createElement('div'); actions.className = 'hmc-popup-actions';
     const more = body.link ? Object.assign(document.createElement('a'), { href: body.link, target: '_blank', rel: 'noopener noreferrer' }) : null;
     const hideToday = document.createElement('button'); hideToday.type = 'button';
@@ -286,9 +286,8 @@
     const render = () => {
       const vi = root.lang === 'vi' && body.vi.length;
       const lines = vi ? body.vi : body.ko;
-      tag.textContent = vi ? 'THÔNG BÁO' : '교회 공지';
       h2.textContent = vi && titleVi ? titleVi : title;
-      text.replaceChildren(...lines.map(l => Object.assign(document.createElement('p'), { textContent: l })));
+      text.replaceChildren(...lines.map((l, i) => { const p = document.createElement('p'); if (lines.length > 1) { p.className = 'hmc-popup-num'; const b = document.createElement('b'); b.textContent = (i + 1) + '.'; p.append(b, ' ' + l); } else { p.textContent = l; } return p; }));
       if (more) more.textContent = root.lang === 'vi' ? 'Xem chi tiết' : '자세히 보기';
       hideToday.textContent = root.lang === 'vi' ? 'Không hiện hôm nay' : '오늘 하루 보지 않기';
       close.textContent = root.lang === 'vi' ? 'Đóng' : '닫기';
