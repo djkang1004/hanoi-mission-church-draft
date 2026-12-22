@@ -207,7 +207,7 @@
       if (vi) {
         const hadToday = /hôm nay/i.test(out);
         out = out.replace(/hôm nay/gi, 'Chúa Nhật ' + viDay(today)).replace(/tuần sau/gi, 'Chúa Nhật ' + viDay(next));
-        if (hadToday && past) out = out.replace(/(\s)có(\s)/, '$1đã có$2');
+        if (hadToday && past) out = /(\s)sẽ có(\s)/.test(out) ? out.replace(/(\s)sẽ có(\s)/, '$1đã có$2') : out.replace(/(\s)có(\s)/, '$1đã có$2');
       } else {
         const hadToday = /오늘(?!도)/.test(out);
         out = out.replace(/오늘(?!도)/g, koDay(today)).replace(/다음\s*주(에|는|부터)?/g, (m, p) => koDay(next) + (p || ''));
