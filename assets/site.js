@@ -194,6 +194,27 @@
       }
     }
 
+    /* 주보 상대 표현(오늘·다음 주 등)을 주보 기준 실제 날짜로 풀어 적는다(2026-12-22) */
+    const vnNow = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    const bDate = ds => new Date(ds + 'T00:00:00Z');
+    const addDays = (ds, n) => new Date(bDate(ds).getTime() + n * 86400000);
+    const koDay = dt => (dt.getUTCMonth() + 1) + '월 ' + dt.getUTCDate() + '일(' + '일월화수목금토'[dt.getUTCDay()] + ')';
+    const viDay = dt => dt.getUTCDate() + '/' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const relText = (txt, ds, vi) => {
+      if (!txt || !ds) return txt;
+      const past = vnNow > ds, today = bDate(ds), next = addDays(ds, 7);
+      let out = txt;
+      if (vi) {
+        const hadToday = /hôm nay/i.test(out);
+        out = out.replace(/hôm nay/gi, 'Chúa Nhật ' + viDay(today)).replace(/tuần sau/gi, 'Chúa Nhật ' + viDay(next));
+        if (hadToday && past) out = out.replace(/(\s)có(\s)/, '$1đã có$2');
+      } else {
+        const hadToday = /오늘(?!도)/.test(out);
+        out = out.replace(/오늘(?!도)/g, koDay(today)).replace(/다음\s*주(에|는|부터)?/g, (m, p) => koDay(next) + (p || ''));
+        if (hadToday && past) out = out.replace(/있습니다(?=[^]*$)/, '있었습니다');
+      }
+      return out;
+    };
     /* 이번 주 교회 소식 */
     const weekly = document.querySelector('.news-weekly');
     const wk = items.filter(x => x.kind === '주간소식' && x.date && x.ko);
@@ -207,13 +228,22 @@
           const li = document.createElement('li');
           const b = document.createElement('b'); b.textContent = (i + 1) + '.';
           const span = document.createElement('span'); li.append(b, span);
-          setBi(span, x.ko, x.vi);
+          setBi(span, relText(x.ko, latestDate, false), relText(x.vi, latestDate, true));
           return li;
         }));
         const [y, mo, d] = latestDate.split('-');
         const issue = ((list.map(x => x.title).find(t => /\d+\s*호/.test(t)) || '').match(/(\d+)\s*호/) || [])[1];
         if (timeEl) { timeEl.setAttribute('datetime', latestDate); setBi(timeEl, y + '.' + mo + '.' + d + ' 주보', 'Bản tin ' + d + '.' + mo + '.' + y); }
         setBi(weekly.querySelector('.news-source'), '출처: ' + y + '년 ' + Number(mo) + '월 ' + Number(d) + '일 주일 주보' + (issue ? '(제' + issue + '호)' : ''), 'Nguồn: Bản tin Chúa Nhật ' + d + '/' + mo + '/' + y + (issue ? ' (số ' + issue + ')' : '') + '.');
+        {
+          const dt = bDate(latestDate), stale = vnNow >= addDays(latestDate, 7).toISOString().slice(0, 10);
+          const kd = (dt.getUTCMonth() + 1) + '월 ' + dt.getUTCDate() + '일', vd = viDay(dt);
+          const tag = weekly.querySelector('.news-tag'), h3 = weekly.querySelector('h3'), basis = weekly.querySelector('.bulletin-basis');
+          setBi(tag, (stale ? '지난 주보 · ' : '') + kd + ' 주보 소식', (stale ? 'Bản tin cũ · ' : '') + 'Bản tin ' + vd);
+          setBi(h3, '교회 소식 · ' + kd + ' 주보에서', 'Tin tức Hội Thánh từ bản tin ' + vd);
+          const issueTxt = issue ? ' 제' + issue + '호' : '', issueVi = issue ? ' (số ' + issue + ')' : '';
+          setBi(basis, '아래는 ' + dt.getUTCFullYear() + '년 ' + koDay(dt) + ' 주보' + issueTxt + ' 내용입니다. 주보의 ‘오늘’·‘다음 주’는 실제 날짜로 풀어 적었고, 이미 지난 행사는 지난 일로 표시했습니다.' + (stale ? ' 더 최신 주보가 있을 수 있으니 아래 주보 보기에서 확인해 주세요.' : ''), 'Nội dung dưới đây theo bản tin Chúa Nhật ' + vd + '/' + dt.getUTCFullYear() + issueVi + '. “Hôm nay” và “tuần sau” trong bản tin được ghi bằng ngày cụ thể; sự kiện đã qua được ghi là đã diễn ra.' + (stale ? ' Có thể đã có bản tin mới hơn, xin xem ở nút bản tin bên dưới.' : ''));
+        }
         const pdf = bulletins.find(b => b.date === latestDate);
         const link = weekly.querySelector('.btn-row a');
         if (pdf && link) link.href = pdf.url;
@@ -261,13 +291,28 @@
     const stack = document.createElement('div'); stack.className = 'hmc-popup-stack';
     const row = document.createElement('div'); row.className = 'hmc-popup-row'; stack.appendChild(row);
     document.body.appendChild(stack);
-    function afterDismiss() { if (!row.children.length) { stack.remove(); if (opener && opener.focus) opener.focus(); } }
+    /* 공지창 배치(2026-12-22): 접기 버튼, 예배 안내 구간·열린 메뉴에서는 가리지 않음 */
+    const fold = document.createElement('button'); fold.type = 'button'; fold.className = 'hmc-popup-fold';
+    const pill = document.createElement('button'); pill.type = 'button'; pill.className = 'hmc-popup-pill'; pill.setAttribute('aria-expanded', 'false');
+    stack.insertBefore(fold, row); stack.appendChild(pill);
+    let userOpened = false;
+    const paintFold = () => { const vi = root.lang === 'vi'; fold.textContent = vi ? 'Thu gọn' : '공지 접기'; pill.textContent = vi ? 'Xem thông báo (' + row.children.length + ')' : '공지 ' + row.children.length + '건 보기'; };
+    const collapse = on => { stack.classList.toggle('is-collapsed', on); pill.setAttribute('aria-expanded', String(!on)); };
+    fold.addEventListener('click', () => { userOpened = false; collapse(true); });
+    pill.addEventListener('click', () => { userOpened = true; collapse(false); });
+    document.addEventListener('hmc:langchange', paintFold); paintFold();
+    if (matchMedia('(min-width:1081px)').matches) collapse(true); /* PC: 예배 카드를 가리지 않도록 알림 버튼으로 시작 */
+    const worshipEl = document.getElementById('worship');
+    if (worshipEl && 'IntersectionObserver' in window) new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) { if (!userOpened) collapse(true); } else { userOpened = false; } }); }, { threshold: 0.05 }).observe(worshipEl);
+    const navEl = document.getElementById('navlinks');
+    if (navEl) new MutationObserver(() => document.body.classList.toggle('hmc-menu-open', navEl.classList.contains('open'))).observe(navEl, { attributes: true, attributeFilter: ['class'] });
+    function afterDismiss() { paintFold(); if (!row.children.length) { document.body.classList.remove('hmc-menu-open'); stack.remove(); if (opener && opener.focus) opener.focus(); } }
     function showPopup(next) {
       const { pop, body, key } = next;
     const wrap = document.createElement('div');
     wrap.className = 'hmc-popup-item'; wrap.hidden = true;
     const box = document.createElement('div');
-    box.className = 'hmc-popup-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'hmc-popup-title-' + pop.ID);
+    box.className = 'hmc-popup-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'false'); box.setAttribute('aria-labelledby', 'hmc-popup-title-' + pop.ID);
     if (body.img) { const im = document.createElement('img'); im.src = body.img; im.alt = ''; im.loading = 'eager'; box.appendChild(im); }
     const inner = document.createElement('div'); inner.className = 'hmc-popup-body';
     const tag = document.createElement('p'); tag.className = 'hmc-popup-tag';
@@ -309,7 +354,7 @@
     render();
     wrap.hidden = false; document.addEventListener('keydown', onKey); if (row.children.length === 1) close.focus();
     }
-    stack.hidden = true; setTimeout(() => { popupQueue.splice(0).forEach(showPopup); stack.hidden = !row.children.length; if (stack.hidden) stack.remove(); }, 700);
+    stack.hidden = true; setTimeout(() => { popupQueue.splice(0).forEach(showPopup); paintFold(); stack.hidden = !row.children.length; if (stack.hidden) stack.remove(); }, 700);
   })();
 
   /* 기간 한정 공지 띠: data-notice-until 시각 전까지만 표시 */
