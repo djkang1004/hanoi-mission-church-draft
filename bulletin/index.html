@@ -16,8 +16,16 @@
 <script>
 (async()=>{
   const host='hanoimissionchurchv2.wordpress.com';
-  const fallback='assets/bulletins/2026-11-08.pdf';
+  const fallback='assets/bulletins/2027-01-03.pdf';
   const go=url=>location.replace(url);
+  try{
+    const q=encodeURIComponent("'10knIugD2GlEy8KoMrYHBautLHuHKnzB_' in parents and trashed=false and mimeType='application/pdf'");
+    const dr=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=100&fields=files(id,name)&q='+q+'&key=AIzaSyCtgFb2LjAAYXJOpIHFHUNfVNqpYyBwdtw',{cache:'no-store'});
+    if(dr.ok){
+      const top=((await dr.json()).files||[]).map(f=>({id:f.id,m:f.name.match(/(20\d{2})[-_.](\d{2})[-_.](\d{2})/)})).filter(x=>x.m).map(x=>({id:x.id,date:x.m.slice(1).join('-')})).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(top) return go('https://drive.google.com/file/d/'+top.id+'/view');
+    }
+  }catch(e){}
   try{
     const res=await fetch('https://public-api.wordpress.com/rest/v1.1/sites/'+host+'/posts/?number=30&order_by=date&order=DESC&_='+Date.now(),{cache:'no-store'});
     if(!res.ok) throw 0;
